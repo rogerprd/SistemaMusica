@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Música — MusicDev</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --uva-blue: #003087;
+            --uva-yellow: #FFD700;
+            --dark-bg: #0d0d0d;
+            --dark-card: #1a1a2e;
+            --dark-card2: #16213e;
+            --dark-border: #2a2a4a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, var(--uva-blue) 0%, #001a5e 100%);
+            border-bottom: 3px solid var(--uva-yellow);
+            padding: 1.2rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .brand-icon {
+            background: var(--uva-yellow);
+            color: var(--uva-blue);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .app-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+            color: #fff;
+        }
+
+        .app-header .subtitle {
+            font-size: 0.75rem;
+            color: var(--uva-yellow);
+            margin: 0;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .form-wrapper {
+            max-width: 550px;
+            margin: 3rem auto;
+            padding: 0 1rem;
+        }
+
+        .form-card {
+            background: var(--dark-card2);
+            border: 1px solid var(--dark-border);
+            border-top: 4px solid var(--uva-yellow);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .form-card h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--uva-yellow);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .form-control {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            color: #fff;
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            background: var(--dark-card);
+            border-color: var(--uva-yellow);
+            color: #fff;
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.15);
+        }
+
+        .form-control::placeholder { color: var(--text-secondary); }
+
+        .btn-salvar {
+            background: var(--uva-blue);
+            border: 2px solid var(--uva-yellow);
+            color: var(--uva-yellow);
+            font-weight: 700;
+            border-radius: 8px;
+            padding: 0.6rem 1.8rem;
+            transition: all 0.2s;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        .btn-salvar:hover {
+            background: var(--uva-yellow);
+            color: var(--uva-blue);
+        }
+
+        .btn-voltar {
+            display: block;
+            text-align: center;
+            margin-top: 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .btn-voltar:hover { color: #fff; }
+
+        .app-footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--dark-border);
+            margin-top: 3rem;
+        }
+
+        .app-footer span { color: var(--uva-yellow); }
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+    <div class="brand-icon"><i class="bi bi-music-note-beamed"></i></div>
+    <div>
+        <h1>MusicDev</h1>
+        <p class="subtitle">Universidade Veiga de Almeida</p>
+    </div>
+</header>
+
+<!-- FORM -->
+<div class="form-wrapper">
+    <div class="form-card">
+        <h2><i class="bi bi-pencil-square"></i> Editar Música</h2>
+
+        <form method="post"
+              th:action="${musica.id != null} ? @{/musicas/editar} : @{/musicas}"
+              th:object="${musica}">
+
+            <input type="hidden" th:field="*{id}">
+
+            <div class="mb-3">
+                <label class="form-label">Nome da música</label>
+                <input class="form-control" type="text" th:field="*{nome}" placeholder="Ex: Bohemian Rhapsody">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Artista</label>
+                <input class="form-control" type="text" th:field="*{artista}" placeholder="Ex: Queen">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Álbum</label>
+                <input class="form-control" type="text" th:field="*{album}" placeholder="Ex: A Night at the Opera">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Gênero</label>
+                <input class="form-control" type="text" th:field="*{genero}" placeholder="Ex: Rock">
+            </div>
+
+            <button type="submit" class="btn-salvar">
+                <i class="bi bi-check-circle me-1"></i> Salvar alterações
+            </button>
+        </form>
+
+        <a href="/musicas" class="btn-voltar">
+            <i class="bi bi-arrow-left me-1"></i> Voltar para a lista
+        </a>
+    </div>
+</div>
+
+<footer class="app-footer">
+    Desenvolvido pela equipe <span>MusicDev</span> · Universidade Veiga de Almeida
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

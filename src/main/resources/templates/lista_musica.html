@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Música — MusicDev</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --uva-blue: #003087;
+            --uva-yellow: #FFD700;
+            --dark-bg: #0d0d0d;
+            --dark-card: #1a1a2e;
+            --dark-card2: #16213e;
+            --dark-border: #2a2a4a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* HEADER */
+        .app-header {
+            background: linear-gradient(135deg, var(--uva-blue) 0%, #001a5e 100%);
+            border-bottom: 3px solid var(--uva-yellow);
+            padding: 1.2rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .app-header .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .app-header .brand-icon {
+            background: var(--uva-yellow);
+            color: var(--uva-blue);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .app-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .app-header .subtitle {
+            font-size: 0.75rem;
+            color: var(--uva-yellow);
+            margin: 0;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* SEARCH BAR */
+        .search-bar {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 50px;
+            padding: 0.6rem 1.2rem;
+            color: #fff;
+            width: 100%;
+            max-width: 400px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-bar:focus {
+            border-color: var(--uva-yellow);
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.15);
+        }
+
+        .search-bar::placeholder { color: var(--text-secondary); }
+
+        /* BTN NOVA MUSICA */
+        .btn-nova {
+            background: var(--uva-yellow);
+            color: var(--uva-blue);
+            font-weight: 700;
+            border: none;
+            border-radius: 50px;
+            padding: 0.6rem 1.5rem;
+            transition: all 0.2s;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-nova:hover {
+            background: #ffe033;
+            color: var(--uva-blue);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        /* CARDS */
+        .music-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+
+        .music-card {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 12px;
+            padding: 1.2rem;
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .music-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--uva-yellow);
+            border-radius: 12px 0 0 12px;
+        }
+
+        .music-card:hover {
+            border-color: var(--uva-yellow);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 48, 135, 0.4);
+        }
+
+        .music-card .card-icon {
+            background: linear-gradient(135deg, var(--uva-blue), #0051d4);
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+            color: var(--uva-yellow);
+        }
+
+        .music-card .music-id {
+            font-size: 0.7rem;
+            color: var(--uva-yellow);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.2rem;
+        }
+
+        .music-card .music-nome {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.2rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .music-card .music-artista {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.8rem;
+        }
+
+        .music-card .music-tags {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .tag {
+            background: rgba(0, 48, 135, 0.4);
+            border: 1px solid rgba(0, 80, 200, 0.3);
+            color: #a0b4ff;
+            font-size: 0.72rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 50px;
+        }
+
+        .music-card .card-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-edit {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid var(--uva-yellow);
+            color: var(--uva-yellow);
+            border-radius: 8px;
+            padding: 0.35rem 0.9rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .btn-edit:hover {
+            background: var(--uva-yellow);
+            color: var(--uva-blue);
+        }
+
+        .btn-del {
+            background: rgba(220, 53, 69, 0.1);
+            border: 1px solid #dc3545;
+            color: #ff6b7a;
+            border-radius: 8px;
+            padding: 0.35rem 0.9rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .btn-del:hover {
+            background: #dc3545;
+            color: #fff;
+        }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--dark-border);
+            margin-bottom: 1rem;
+        }
+
+        /* TOAST ALERT */
+        .toast-container {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 9999;
+        }
+
+        .toast-custom {
+            background: #1a2e1a;
+            border: 1px solid #2ecc71;
+            border-left: 4px solid #2ecc71;
+            color: #fff;
+            border-radius: 10px;
+            padding: 1rem 1.4rem;
+            min-width: 280px;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100px); opacity: 0; }
+        }
+
+        /* MODAL */
+        .modal-content {
+            background: var(--dark-card2);
+            border: 1px solid var(--dark-border);
+            border-radius: 16px;
+            color: #fff;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--dark-border);
+            background: linear-gradient(135deg, var(--uva-blue), #001a5e);
+            border-radius: 16px 16px 0 0;
+            padding: 1.2rem 1.5rem;
+        }
+
+        .modal-title { color: #fff; font-weight: 700; }
+
+        .modal-footer {
+            border-top: 1px solid var(--dark-border);
+        }
+
+        .form-control, .form-select {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            color: #fff;
+            border-radius: 8px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: var(--dark-card);
+            border-color: var(--uva-yellow);
+            color: #fff;
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.15);
+        }
+
+        .form-label { color: var(--text-secondary); font-size: 0.85rem; }
+
+        .btn-salvar {
+            background: var(--uva-blue);
+            border: 2px solid var(--uva-yellow);
+            color: var(--uva-yellow);
+            font-weight: 700;
+            border-radius: 8px;
+            padding: 0.5rem 1.5rem;
+            transition: all 0.2s;
+        }
+
+        .btn-salvar:hover {
+            background: var(--uva-yellow);
+            color: var(--uva-blue);
+        }
+
+        /* DIALOGO EXCLUSAO */
+        .dialogo-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 9998;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dialogo-overlay.active { display: flex; }
+
+        .dialogo-box {
+            background: var(--dark-card2);
+            border: 1px solid #dc3545;
+            border-top: 4px solid #dc3545;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 380px;
+            width: 90%;
+            text-align: center;
+            animation: popIn 0.2s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .dialogo-box .dialogo-icon {
+            font-size: 2.5rem;
+            color: #dc3545;
+            margin-bottom: 1rem;
+        }
+
+        .dialogo-box h5 { color: #fff; font-weight: 700; }
+        .dialogo-box p { color: var(--text-secondary); font-size: 0.9rem; }
+
+        .dialogo-actions { display: flex; gap: 0.8rem; justify-content: center; margin-top: 1.5rem; }
+
+        .btn-confirmar {
+            background: #dc3545;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .btn-confirmar:hover { background: #b02a37; }
+
+        .btn-cancelar {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--dark-border);
+            border-radius: 8px;
+            padding: 0.5rem 1.5rem;
+            transition: all 0.2s;
+        }
+
+        .btn-cancelar:hover { border-color: #fff; color: #fff; }
+
+        /* FOOTER */
+        .app-footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--dark-border);
+            margin-top: 3rem;
+        }
+
+        .app-footer span { color: var(--uva-yellow); }
+
+        /* RESPONSIVO */
+        @media (max-width: 576px) {
+            .app-header { padding: 1rem; }
+            .main-content { padding: 1rem; }
+            .music-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+    <div class="brand">
+        <div class="brand-icon"><i class="bi bi-music-note-beamed"></i></div>
+        <div>
+            <h1>MusicDev</h1>
+            <p class="subtitle">Universidade Veiga de Almeida</p>
+        </div>
+    </div>
+    <button class="btn-nova" data-bs-toggle="modal" data-bs-target="#modalMusica">
+        <i class="bi bi-plus-circle me-1"></i> Nova Música
+    </button>
+</header>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- DIÁLOGO DE EXCLUSÃO -->
+<div class="dialogo-overlay" id="dialogoExclusao">
+    <div class="dialogo-box">
+        <div class="dialogo-icon"><i class="bi bi-trash3-fill"></i></div>
+        <h5>Excluir música?</h5>
+        <p>Essa ação não pode ser desfeita. A música será removida permanentemente.</p>
+        <div class="dialogo-actions">
+            <button class="btn-cancelar" id="btnCancelarExclusao">Cancelar</button>
+            <a class="btn-confirmar" id="btnConfirmarExclusao">Excluir</a>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CADASTRO -->
+<div class="modal fade" id="modalMusica" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-music-note-list me-2"></i>Nova Música</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" th:action="@{/musicas}" th:object="${musicaNova}">
+                <div class="modal-body p-4">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="mb-3">
+                        <label class="form-label">Nome da música</label>
+                        <input class="form-control" type="text" th:field="*{nome}" placeholder="Ex: Bohemian Rhapsody">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Artista</label>
+                        <input class="form-control" type="text" th:field="*{artista}" placeholder="Ex: Queen">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Álbum</label>
+                        <input class="form-control" type="text" th:field="*{album}" placeholder="Ex: A Night at the Opera">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Gênero</label>
+                        <input class="form-control" type="text" th:field="*{genero}" placeholder="Ex: Rock">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancelar" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-salvar">
+                        <i class="bi bi-check-circle me-1"></i> Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN -->
+<main class="main-content">
+
+    <!-- BARRA DE BUSCA -->
+    <div class="d-flex align-items-center gap-3 flex-wrap mb-2">
+        <div class="position-relative">
+            <i class="bi bi-search position-absolute" style="left:14px;top:50%;transform:translateY(-50%);color:var(--text-secondary)"></i>
+            <input type="text" id="campoBusca" class="search-bar" placeholder="Buscar por nome ou artista..." style="padding-left:2.5rem">
+        </div>
+        <span id="contadorMusicas" style="color:var(--text-secondary);font-size:0.85rem"></span>
+    </div>
+
+    <!-- CARDS -->
+    <div class="music-grid" id="musicGrid">
+
+        <div th:each="musica : ${listaMusicas}" class="music-card"
+             th:attr="data-nome=${musica.nome}, data-artista=${musica.artista}">
+            <div class="card-icon"><i class="bi bi-music-note-beamed"></i></div>
+            <div class="music-id" th:text="'#' + ${musica.id}">ID</div>
+            <div class="music-nome" th:text="${musica.nome}">Nome</div>
+            <div class="music-artista" th:text="${musica.artista}">Artista</div>
+            <div class="music-tags">
+                <span class="tag" th:text="${musica.album}">Álbum</span>
+                <span class="tag" th:text="${musica.genero}">Gênero</span>
+            </div>
+            <div class="card-actions">
+                <a th:href="@{/musicas/editar/{id}(id=${musica.id})}" class="btn-edit">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+                <button class="btn-del btn-excluir"
+                        th:attr="data-url=@{/musicas/excluir/{id}(id=${musica.id})}">
+                    <i class="bi bi-trash3"></i> Excluir
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div id="emptyState" class="empty-state" style="display:none">
+        <i class="bi bi-music-note-list"></i>
+        <h5>Nenhuma música encontrada</h5>
+        <p>Tente buscar por outro nome ou artista.</p>
+    </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="app-footer">
+    Desenvolvido pela equipe <span>MusicDev</span> · Universidade Veiga de Almeida
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script th:inline="javascript">
+    // TOAST
+    const mensagem = /*[[${mensagem}]]*/ null;
+    function showToast(msg) {
+        const toast = $(`
+            <div class="toast-custom">
+                <i class="bi bi-check-circle-fill" style="color:#2ecc71;font-size:1.3rem"></i>
+                <span>${msg}</span>
+            </div>
+        `);
+        $('#toastContainer').append(toast);
+        setTimeout(() => {
+            toast.css('animation', 'slideOut 0.3s ease forwards');
+            setTimeout(() => toast.remove(), 300);
+        }, 3500);
+    }
+
+    if (mensagem) showToast(mensagem);
+
+    // BUSCA EM TEMPO REAL
+    function atualizarContador() {
+        const visiveis = $('.music-card:visible').length;
+        const total = $('.music-card').length;
+        $('#contadorMusicas').text(visiveis === total ? `${total} música${total !== 1 ? 's' : ''}` : `${visiveis} de ${total}`);
+    }
+
+    atualizarContador();
+
+    $('#campoBusca').on('input', function () {
+        const termo = $(this).val().toLowerCase().trim();
+        let algumVisivel = false;
+
+        $('.music-card').each(function () {
+            const nome = $(this).data('nome').toLowerCase();
+            const artista = $(this).data('artista').toLowerCase();
+            const match = nome.includes(termo) || artista.includes(termo);
+            $(this).toggle(match);
+            if (match) algumVisivel = true;
+        });
+
+        $('#emptyState').toggle(!algumVisivel && termo !== '');
+        atualizarContador();
+    });
+
+    // DIÁLOGO DE EXCLUSÃO
+    let urlExclusao = '';
+
+    $(document).on('click', '.btn-excluir', function () {
+        urlExclusao = $(this).data('url');
+        $('#dialogoExclusao').addClass('active');
+    });
+
+    $('#btnCancelarExclusao').on('click', function () {
+        $('#dialogoExclusao').removeClass('active');
+        urlExclusao = '';
+    });
+
+    $('#btnConfirmarExclusao').on('click', function () {
+        if (urlExclusao) window.location.href = urlExclusao;
+    });
+
+    $('#dialogoExclusao').on('click', function (e) {
+        if ($(e.target).is('#dialogoExclusao')) {
+            $(this).removeClass('active');
+            urlExclusao = '';
+        }
+    });
+</script>
+
+</body>
+</html>
